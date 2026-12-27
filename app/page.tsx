@@ -24,9 +24,13 @@ type ProfileRow = {
 
 function profileName(profile: ProfileRow | undefined) {
   if (!profile) return "VTube channel";
-  for (const key of ["channel_name", "display_name", "username", "name", "full_name"]) {
+  for (const key of ["username", "channel_name", "display_name", "name", "full_name"]) {
     const value = profile[key];
     if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  const email = profile.email;
+  if (typeof email === "string" && email.includes("@")) {
+    return email.split("@")[0];
   }
   return "VTube channel";
 }
@@ -133,7 +137,7 @@ export default function Home() {
   }
 
   return (
-    <main className="page-shell">
+    <main className={`page-shell${sidebarOpen ? " sidebar-layout-open" : ""}`}>
       <header className="topbar">
         <div className="topbar-left">
           <button

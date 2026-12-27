@@ -238,6 +238,25 @@ input {
   box-shadow: 12px 0 28px rgb(24 24 27 / 8%);
 }
 
+@media (min-width: 821px) {
+  .page-shell.sidebar-layout-open .video-grid {
+    max-width: none;
+    margin: 0;
+    padding-left: 264px;
+  }
+
+  .watch-shell.sidebar-layout-open .watch-layout {
+    max-width: none;
+    margin: 0;
+    padding-left: 264px;
+  }
+
+  .video-grid,
+  .watch-layout {
+    transition: padding-left 180ms ease;
+  }
+}
+
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -288,8 +307,20 @@ input {
 
 .video-card {
   min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px;
   color: inherit;
   text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.video-card:hover,
+.video-card:focus-visible {
+  border-color: #d4d4d8;
+  background: #ececee;
+  box-shadow: 0 2px 10px rgb(24 24 27 / 7%);
+  outline: 0;
 }
 
 .video-thumbnail {
@@ -317,7 +348,6 @@ input {
 
 .video-card:hover .video-thumbnail {
   border-radius: 6px;
-  transform: translateY(-1px);
 }
 
 .video-duration {
@@ -420,15 +450,20 @@ input {
 .recommendation-card {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
-  gap: 10px;
-  border-radius: 8px;
-  padding: 6px;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px;
   color: #18181b;
   text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.recommendation-card:hover {
+.recommendation-card:hover,
+.recommendation-card:focus-visible {
+  border-color: #d4d4d8;
   background: #f4f4f5;
+  outline: 0;
 }
 
 .recommendation-thumbnail {
@@ -692,6 +727,7 @@ input {
 .topbar {
   position: sticky;
   top: 0;
+  z-index: 50;
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(320px, 620px) minmax(220px, 1fr);
   align-items: center;
@@ -1117,6 +1153,12 @@ input {
     color: #f4f4f5;
   }
 
+  .video-card:hover,
+  .video-card:focus-visible {
+    border-color: #52525b;
+    background: #27272a;
+  }
+
   .menu-button:hover,
   .upload-button:hover {
     background: #27272a;
@@ -1218,6 +1260,7 @@ input {
   }
 
   .recommendation-card:hover {
+    border-color: #52525b;
     background: #27272a;
   }
 

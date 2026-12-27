@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 export default function SignupPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
@@ -26,11 +27,23 @@ export default function SignupPage() {
     return "";
   }
 
+  async function saveProfile(userId: string) {
+    await supabase.from("profiles").upsert({
+      id: userId,
+      username: username.trim(),
+      display_name: username.trim(),
+    });
+  }
+
   async function handleSignup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
 
+    if (!username.trim()) {
+      setError("Username is required.");
+      return;
+    }
     const emailError = validateEmail();
     if (emailError) {
       setError(emailError);
@@ -49,6 +62,11 @@ export default function SignupPage() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
+      options: {
+        data: {
+          username: username.trim(),
+        },
+      },
     });
     setLoading(false);
 
@@ -58,6 +76,7 @@ export default function SignupPage() {
     }
 
     if (data.session) {
+      await saveProfile(data.session.user.id);
       setMessage("Account created successfully.");
       router.push("/");
       router.refresh();
@@ -90,6 +109,11 @@ export default function SignupPage() {
       setError(verifyError.message);
       return;
     }
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (session) await saveProfile(session.user.id);
 
     setMessage("Email verified successfully.");
     router.push("/");
@@ -169,6 +193,21 @@ export default function SignupPage() {
           </form>
         ) : (
           <form className="auth-form" onSubmit={handleSignup}>
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autoComplete="username"
+              maxLength={40}
+              placeholder="Choose a username"
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                setError("");
+              }}
+            />
+
             <label htmlFor="email">Email</label>
             <input
               id="email"

@@ -25,9 +25,13 @@ type ProfileRow = {
 
 function getProfileName(profile: ProfileRow | undefined) {
   if (!profile) return "VTube channel";
-  for (const key of ["channel_name", "display_name", "username", "name", "full_name"]) {
+  for (const key of ["username", "channel_name", "display_name", "name", "full_name"]) {
     const value = profile[key];
     if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  const email = profile.email;
+  if (typeof email === "string" && email.includes("@")) {
+    return email.split("@")[0];
   }
   return "VTube channel";
 }
@@ -49,6 +53,38 @@ export default function WatchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  async function incrementViews(videoRow: VideoRow) {
+    const nextViews = Number(videoRow.views || 0) + 1;
+    setVideo((current) =>
+      current ? { ...current, views: nextViews } : current
+    );
+
+    const { error: rpcError } = await supabase.rpc("increment_video_views", {
+      video_id: videoRow.id,
+    });
+
+    if (rpcError) {
+      const { data: currentRow, error: fetchError } = await supabase
+        .from("videos")
+        .select("views")
+        .eq("id", videoRow.id)
+        .maybeSingle();
+
+      if (fetchError) {
+        setError(fetchError.message);
+        return;
+      }
+
+      const storedViews = Number(currentRow?.views || 0);
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ views: storedViews + 1 })
+        .eq("id", videoRow.id);
+
+      if (updateError) setError(updateError.message);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -154,7 +190,7 @@ export default function WatchPage() {
   }, [id]);
 
   return (
-    <main className="watch-shell">
+    <main className={`watch-shell${sidebarOpen ? " sidebar-layout-open" : ""}`}>
       <header className="topbar watch-topbar">
         <div className="topbar-left">
           <button
@@ -234,6 +270,7 @@ export default function WatchPage() {
               controls
               playsInline
               aria-label={video.title}
+              onPlay={() => void incrementViews(video)}
             />
             <h1 className="watch-title">{video.title}</h1>
             <p className="watch-meta">{formatViews(video.views)}</p>
